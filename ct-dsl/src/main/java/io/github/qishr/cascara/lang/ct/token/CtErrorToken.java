@@ -15,7 +15,7 @@ package io.github.qishr.cascara.lang.ct.token;
 
 import java.net.URI;
 
-import io.github.qishr.cascara.common.diagnostic.message.LocalizableMessage;
+import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 
 public class CtErrorToken extends CtToken {
     private final LocalizableMessage code;
