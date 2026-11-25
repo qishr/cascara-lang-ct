@@ -13,6 +13,7 @@
 
 package io.github.qishr.cascara.lang.ct.exec;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.net.URI;
@@ -25,7 +26,7 @@ import java.util.concurrent.Callable;
 import io.github.qishr.cascara.common.content.type.ContentTypeStore;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
-import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
+import io.github.qishr.cascara.common.diagnostic.format.ColoredLogFormatter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.diagnostic.report.SilentCollectingReporter;
 import io.github.qishr.cascara.common.io.IOUtils;
@@ -37,7 +38,6 @@ import io.github.qishr.cascara.lang.ct.ast.CtNode;
 import io.github.qishr.cascara.lang.ct.ast.CtTemplate;
 import io.github.qishr.cascara.lang.ct.processor.CtAstParser;
 import io.github.qishr.cascara.lang.ct.util.CtMap;
-
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -57,11 +57,10 @@ public class CtRunner implements Callable<Integer> {
     @Option(names = {"-f", "--format"}, description = "Output format[s]")
     private String outputFormats;
 
-    // @Option(names = {"-v", "--version"}, description = "Show version information")
-    // private boolean showVersion = false;
-
     @Option(names = {"--verbose"}, description = "Debug output")
     private boolean verbose = false;
+
+    private static ColoredLogFormatter diagnosticFormatter = new ColoredLogFormatter();
 
     public static class VersionProvider implements CommandLine.IVersionProvider {
         // Public no-arg constructor required by Picocli factory / GraalVM reflection
@@ -100,7 +99,7 @@ public class CtRunner implements Callable<Integer> {
     }
 
     @Override
-    public Integer call() throws LocalizableIOException {
+    public Integer call() throws IOException {
         // The following two calls are neccessary when running in
         // Graalvm. Normally they happen automatically.
         SPL.getRoot().registerClass(ContentTypeStore.class);
@@ -145,7 +144,7 @@ public class CtRunner implements Callable<Integer> {
         boolean isTopLevel,
         PrintStream outputStream,
         CtTemplate parentTemplate
-    ) throws LocalizableIOException {
+    ) throws IOException {
 
         URI normalizedUri = IOUtils.normalizeUri(uri);
 
@@ -176,7 +175,6 @@ public class CtRunner implements Callable<Integer> {
 
     private Reporter setupReporter(URI uri, ExecutionContext context) {
         SilentCollectingReporter reporter = new SilentCollectingReporter()
-            .setAnsiColoringEnabled(true)
             .addDiagnosticConsumer(p -> {
                 if (p.getLevel().isProblem()) {
                     context.problems.add(p);
@@ -186,8 +184,7 @@ public class CtRunner implements Callable<Integer> {
             });
 
         if (context.debugParser) {
-            reporter.setLevel(Level.TRACE)
-                    .setStackTraceEnabled(true);
+            reporter.setLevel(Level.TRACE);
         }
         return reporter;
     }
@@ -226,6 +223,7 @@ public class CtRunner implements Callable<Integer> {
     }
 
     public static String formatMessage(Diagnostic message) {
+        // return diagnosticFormatter.format(message);
         if (message.getUri() == null || message.getLine() < 1) {
             return String.format(
                 "[%s] %s",

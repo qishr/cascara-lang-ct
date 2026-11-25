@@ -25,9 +25,8 @@ import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 import io.github.qishr.cascara.common.lang.processor.AstParser;
 import io.github.qishr.cascara.common.lang.util.LanguageConfig;
-import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.common.property.Properties;
-import io.github.qishr.cascara.common.util.TermUtils;
+import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.lang.ct.ast.CtAssignment;
 import io.github.qishr.cascara.lang.ct.ast.CtAssignmentValue;
 import io.github.qishr.cascara.lang.ct.ast.CtDeclaration;
@@ -59,6 +58,9 @@ import io.github.qishr.cascara.lang.ct.util.CtKeyword;
 import io.github.qishr.cascara.lang.ct.util.CtType;
 
 public class CtAstParser implements AstParser<CtNode, CtToken, CtTokenizer> {
+    private static final String ANSI_YELLOW = "\u001B[33m";
+    private static final String ANSI_RESET = "\u001B[0m";
+
     private Reporter reporter = new NoOpReporter();
     private CtTokenizer tokenizer;
     private TokenBuffer tokenBuffer;
@@ -778,7 +780,7 @@ public class CtAstParser implements AstParser<CtNode, CtToken, CtTokenizer> {
         String output;
 
         if (first == '>' || first == '<') {
-            output = first + TermUtils.ANSI_YELLOW + message.substring(1) + TermUtils.ANSI_RESET;
+            output = first + ANSI_YELLOW + message.substring(1) + ANSI_RESET;
         } else {
             output = message;
         }

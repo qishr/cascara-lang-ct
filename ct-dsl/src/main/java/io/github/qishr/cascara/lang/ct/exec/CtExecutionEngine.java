@@ -15,6 +15,7 @@ package io.github.qishr.cascara.lang.ct.exec;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -28,14 +29,12 @@ import java.util.Map;
 import io.github.qishr.cascara.common.color.ColorUtils;
 import io.github.qishr.cascara.common.color.RgbaColor;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
-import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
+import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
+import io.github.qishr.cascara.common.diagnostic.report.LocalReporter;
 import io.github.qishr.cascara.common.diagnostic.report.NoOpReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.diagnostic.report.SilentCollectingReporter;
-import io.github.qishr.cascara.common.diagnostic.report.LocalReporter;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
-import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
-import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 import io.github.qishr.cascara.lang.ct.ast.CtAssignment;
 import io.github.qishr.cascara.lang.ct.ast.CtAssignmentValue;
 import io.github.qishr.cascara.lang.ct.ast.CtDeclaration;
@@ -60,9 +59,9 @@ import io.github.qishr.cascara.lang.ct.diagnostic.CtDiagnosticMessage;
 import io.github.qishr.cascara.lang.ct.processor.CtAstParser;
 import io.github.qishr.cascara.lang.ct.util.CtMap;
 import io.github.qishr.cascara.lang.ct.util.CtType;
+import io.github.qishr.cascara.lang.ct.util.CtType.Category;
 import io.github.qishr.cascara.lang.ct.util.CtVariable;
 import io.github.qishr.cascara.lang.ct.util.NumericParameter;
-import io.github.qishr.cascara.lang.ct.util.CtType.Category;
 
 public class CtExecutionEngine {
     private CtDocument doc;
@@ -687,7 +686,6 @@ public class CtExecutionEngine {
         // Set up a new reporter to collect errors from the template
         // and set their location to the correct line number
         SilentCollectingReporter reporter = new SilentCollectingReporter()
-            .setAnsiColoringEnabled(true)
             .addDiagnosticConsumer(p -> {
                 if (p.getLevel().isProblem()) {
                     p.setUri(template.getUri());
@@ -699,8 +697,7 @@ public class CtExecutionEngine {
             });
 
         if (context.verbose) {
-            reporter.setLevel(Level.TRACE)
-                    .setStackTraceEnabled(true);
+            reporter.setLevel(Level.TRACE);
         }
 
         CtAstParser parser = new CtAstParser()
@@ -733,7 +730,7 @@ public class CtExecutionEngine {
                 outputStream,
                 null
             );
-		} catch (LocalizableIOException e) {
+		} catch (IOException e) {
             error(inc, CtDiagnosticMessage.ERROR, "Unable to include file: " + e.getMessage());
 		}
     }
@@ -744,7 +741,7 @@ public class CtExecutionEngine {
 
     private CtVariable getVariable(CtNode locationMarker, CtMap variableContext, String name, boolean createIfMissing) {
         if (name == null) {
-            error(locationMarker, GenericMessage.UNEXPECTED_NULL_PARAMETER, "name", "getVariable");
+            error(locationMarker, GenericMessage.UNEXPECTED_NULL_VALUE, "name", "getVariable");
         }
         String identifier = null;
         CtMap map = variableContext == null ? context.globalVariables : variableContext;;

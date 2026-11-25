@@ -19,12 +19,13 @@ import java.util.List;
 
 import io.github.qishr.cascara.common.data.TextualTable;
 import io.github.qishr.cascara.common.util.StringUtils;
-import io.github.qishr.cascara.common.util.TermUtils;
 import io.github.qishr.cascara.lang.ct.token.CtErrorToken;
 import io.github.qishr.cascara.lang.ct.token.CtToken;
 import io.github.qishr.cascara.lang.ct.token.CtTokenType;
 
 public class DebugUtils {
+    public static final String ANSI_WHITE = "\u001B[37m";
+
     public static void dumpTokens(Writer writer, List<CtToken> tokens, int maxColumnWidth) {
         try {
 			writer.write("\n");
@@ -36,7 +37,7 @@ public class DebugUtils {
         TextualTable table = new TextualTable()
             .setStyle(TextualTable.Style.ROUNDED)
             .setMaxColumnWidth(maxColumnWidth)
-            .setBorderColor(TermUtils.ANSI_WHITE)
+            .setBorderColor(ANSI_WHITE)
             .addColumn("#")
             .addColumn("Token")
             .addColumn("Location")
