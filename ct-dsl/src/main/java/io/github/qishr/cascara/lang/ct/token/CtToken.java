@@ -16,7 +16,7 @@ package io.github.qishr.cascara.lang.ct.token;
 import java.net.URI;
 
 import io.github.qishr.cascara.common.lang.token.Token;
-import io.github.qishr.cascara.common.util.StringUtils;
+import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.lang.ct.util.CtKeyword;
 import io.github.qishr.cascara.lang.ct.util.CtType;
 

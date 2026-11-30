@@ -24,6 +24,10 @@ public class NumericParameter {
         this.isPercentage = isPercentage;
     }
 
+    public static NumericParameter percent(Number p) {
+        return new NumericParameter(p, true, true);
+    }
+
     public Number number() {
         return number;
     }

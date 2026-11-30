@@ -2,14 +2,14 @@
     "java.configuration.updateBuildConfiguration": "automatic",
     "java.compile.nullAnalysis.mode": "automatic",
     "java.test.config": {
-        "modulePaths": ["${workspaceFolder}/build/modulepath"],
+        "modulePaths": ["${workspaceFolder}/ct-dsl/build/modulepath"],
         "module": "cascara.lang.ct",
-        "vmArgs": [
-            "--module-path",
-            "${workspaceFolder}/build/modulepath",
-        ],
+        // "vmArgs": [
+        //     "--module-path",
+        //     "${workspaceFolder}/ct-dsl/build/modulepath",
+        // ],
         "java.project.referencedLibraries": [
-            "${workspaceFolder}/build/modulepath/*.jar"
+            "${workspaceFolder}/ct-dsl/build/modulepath/*.jar"
         ]
     },
     // "workbench.colorTheme": "Cascara Retro Green on Bright Beige"

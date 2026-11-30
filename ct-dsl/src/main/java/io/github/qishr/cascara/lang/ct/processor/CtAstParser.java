@@ -19,6 +19,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.qishr.cascara.common.color.Ansi16Color;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.report.NoOpReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -58,9 +59,6 @@ import io.github.qishr.cascara.lang.ct.util.CtKeyword;
 import io.github.qishr.cascara.lang.ct.util.CtType;
 
 public class CtAstParser implements AstParser<CtNode, CtToken, CtTokenizer> {
-    private static final String ANSI_YELLOW = "\u001B[33m";
-    private static final String ANSI_RESET = "\u001B[0m";
-
     private Reporter reporter = new NoOpReporter();
     private CtTokenizer tokenizer;
     private TokenBuffer tokenBuffer;
@@ -780,7 +778,10 @@ public class CtAstParser implements AstParser<CtNode, CtToken, CtTokenizer> {
         String output;
 
         if (first == '>' || first == '<') {
-            output = first + ANSI_YELLOW + message.substring(1) + ANSI_RESET;
+            output = first +
+                Ansi16Color.YELLOW.foreground() +
+                message.substring(1) +
+                Ansi16Color.RESET.foreground();
         } else {
             output = message;
         }

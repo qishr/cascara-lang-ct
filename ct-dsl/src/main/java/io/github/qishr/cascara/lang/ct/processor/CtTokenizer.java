@@ -33,7 +33,7 @@ import io.github.qishr.cascara.common.lang.util.SourceInputStreamBuffer;
 import io.github.qishr.cascara.common.lang.util.SourceStringBuffer;
 import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.common.property.Properties;
-import io.github.qishr.cascara.common.util.StringUtils;
+import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.lang.ct.diagnostic.CtDiagnosticMessage;
 import io.github.qishr.cascara.lang.ct.token.CtErrorToken;
 import io.github.qishr.cascara.lang.ct.token.CtToken;
@@ -150,7 +150,7 @@ public class CtTokenizer implements Tokenizer<CtToken> {
             int previousOffset = buffer.offset();
             scanToken();
             if (buffer.offset() == previousOffset) {
-                error(CtDiagnosticMessage.ERROR, "Unscanned characters");
+                error(CtDiagnosticMessage.UNSCANNED_CHARS);
                 return null;
             }
 

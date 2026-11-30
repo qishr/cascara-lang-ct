@@ -29,6 +29,7 @@ import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.format.ColoredLogFormatter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.diagnostic.report.SilentCollectingReporter;
+import io.github.qishr.cascara.common.i18n.Localizer;
 import io.github.qishr.cascara.common.io.IOUtils;
 import io.github.qishr.cascara.common.io.provider.ResResourceProvider;
 import io.github.qishr.cascara.common.service.SPL;
@@ -210,6 +211,13 @@ public class CtRunner implements Callable<Integer> {
             System.err.println(formatMessage(problem));
             if (problem.getLevel() == Level.ERROR) {
                 errors++;
+
+                // System.err.println(problem.getCause().getMessage());
+                // System.err.println(diagnosticFormatter.formatStackTrace(
+                //     problem.getLevel(),
+                //     problem.getCause().getStackTrace(),
+                //     problem.getCause()));
+                // return true;
             }
             if (problem.getLevel() == Level.WARN) {
                 warnings++;
@@ -223,11 +231,16 @@ public class CtRunner implements Callable<Integer> {
     }
 
     public static String formatMessage(Diagnostic message) {
+        // TODO: Use diagnosticFormatter.
+        // - Ensure it formats path and line number properly
+        // - Make stack trace an option
         // return diagnosticFormatter.format(message);
         if (message.getUri() == null || message.getLine() < 1) {
             return String.format(
-                "[%s] %s",
+                "[%s] [%s] %s",
                 message.getLevel().getLogPrefix(),
+                message.getMessage().getCode(),
+                // Localizer.get().format(message.getMessage(), message.getDetails())
                 message.getMessage()
             );
         } else {
@@ -235,8 +248,10 @@ public class CtRunner implements Callable<Integer> {
                 ? Path.of(message.getUri()).toString()
                 : message.getUri().toString();
             return String.format(
-                "[%s] %s at %s:%d",
+                "[%s] [%s] %s at %s:%d",
                 message.getLevel().getLogPrefix(),
+                message.getMessage().getCode(),
+                // Localizer.get().format(message.getMessage(), message.getDetails()),
                 message.getMessage(),
                 path,
                 message.getLine()

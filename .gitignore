@@ -10,3 +10,4 @@ build
 *.hprof
 /theme
 s.json
+.vscode/bookmarks.json

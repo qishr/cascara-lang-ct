@@ -16,7 +16,7 @@ package io.github.qishr.cascara.gradle.ct;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 
-import io.github.qishr.cascara.common.util.StringUtils;
+import io.github.qishr.cascara.common.text.StringUtils;
 
 public class CtPlugin implements Plugin<Project> {
 

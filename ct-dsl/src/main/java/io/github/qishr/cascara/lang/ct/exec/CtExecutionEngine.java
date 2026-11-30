@@ -35,6 +35,7 @@ import io.github.qishr.cascara.common.diagnostic.report.NoOpReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.diagnostic.report.SilentCollectingReporter;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
+import io.github.qishr.cascara.common.i18n.Localizer;
 import io.github.qishr.cascara.lang.ct.ast.CtAssignment;
 import io.github.qishr.cascara.lang.ct.ast.CtAssignmentValue;
 import io.github.qishr.cascara.lang.ct.ast.CtDeclaration;
@@ -115,7 +116,7 @@ public class CtExecutionEngine {
             }
             CtVariable templateVar = format.get("template");
             if (templateVar == null) {
-                error(format, CtDiagnosticMessage.UNDECLARED_TEMPLATE, outputFormat);
+                error(format, CtDiagnosticMessage.UNDECLARED_TEMPLATE_FORMAT, outputFormat);
                 continue;
             }
             String templateName = templateVar.asString();
@@ -193,7 +194,7 @@ public class CtExecutionEngine {
             } else if (s instanceof CtSingleNameStatement nameStatement) {
                 processNameStatement(nameStatement);
             } else {
-                error(s, CtDiagnosticMessage.ERROR, "Unexpected statement: " + s);
+                error(s, CtDiagnosticMessage.UNEXPECTED_STATEMENT, s);
                 return 1;
             }
             if (value != null) {
@@ -233,7 +234,7 @@ public class CtExecutionEngine {
         for (CtIdentifier templateId : insertStatement.getIdentifiers()) {
             CtTemplate template = context.templates.get(templateId.asString());
             if (template == null) {
-                error(insertStatement, CtDiagnosticMessage.ERROR, "Unknown template: " + templateId);
+                error(insertStatement, CtDiagnosticMessage.UNDEFINED_TEMPLATE,  templateId);
                 continue;
             }
             if (n > 0) {
@@ -251,14 +252,14 @@ public class CtExecutionEngine {
 
         CtIdentifier parentTemplateId = parentTemplate.getIdentifier();
         if (parentTemplateId == null) {
-            error(iterateStatement, CtDiagnosticMessage.ERROR, "Missing template ID: " + parentTemplate);
+            error(iterateStatement, CtDiagnosticMessage.MISSING_TEMPLATE_ID, parentTemplate);
             return;
         }
 
         String paletteId = parentTemplateId.asString();
         CtMap palette = getPalette(iterateStatement, paletteId, false);
         if (palette == null) {
-            warn(iterateStatement, CtDiagnosticMessage.ERROR, "Unknown palette: " + paletteId);
+            warn(iterateStatement, CtDiagnosticMessage.UNDEFINED_PALETTE, paletteId);
             return;
         }
 
@@ -271,7 +272,7 @@ public class CtExecutionEngine {
                 String templateId = processVariables(iterateStatement, iterateStatement.getIdentifier().asString(), name, value);
                 CtTemplate template = context.templates.get(templateId);
                 if (template == null) {
-                    warn(iterateStatement, CtDiagnosticMessage.ERROR, "Unknown template: " + templateId);
+                    warn(iterateStatement, CtDiagnosticMessage.UNDEFINED_TEMPLATE, templateId);
                     continue;
                 }
 
@@ -287,7 +288,7 @@ public class CtExecutionEngine {
     }
 
     private void processIfStatement(CtIfStatement ifStatement) {
-        error(ifStatement, CtDiagnosticMessage.ERROR, "If statement not implemented");
+        error(ifStatement, CtDiagnosticMessage.UNIMPLEMENTED, ifStatement);
     }
 
     private String getSeparatorString(CtSeparator separatorNode) {
@@ -295,14 +296,14 @@ public class CtExecutionEngine {
             if (separatorNode.getIdentifier() != null) {
                 CtTemplate separatorTemplate = context.templates.get(separatorNode.getIdentifier().asString());
                 if (separatorTemplate == null) {
-                    error(separatorNode, CtDiagnosticMessage.ERROR, "Unknown template: " + separatorNode.getIdentifier());
+                    error(separatorNode, CtDiagnosticMessage.UNDEFINED_TEMPLATE, separatorNode.getIdentifier());
                     return "";
                 }
                 return processTemplate(separatorTemplate, null, null, null);
             } else if (separatorNode.getString() != null) {
                 return separatorNode.getString().asString();
             } else {
-                error(separatorNode, CtDiagnosticMessage.ERROR, "No separator");
+                error(separatorNode, CtDiagnosticMessage.MISSING_SEPARATOR);
                 return "";
             }
         }
@@ -320,7 +321,7 @@ public class CtExecutionEngine {
         String name = identifier.asString();
         CtVariable variable = variableContext.get(name);
         if (variable != null) {
-            error(declaration, CtDiagnosticMessage.ERROR, "Variable redeclared: " + name);
+            error(declaration, CtDiagnosticMessage.VARIABLE_REDECLARED, name);
         }
         if (type.getCategory() == Category.COLLECTION && variableContext != context.globalVariables) {
             error(declaration, CtDiagnosticMessage.NESTED_COLLECTION);
@@ -335,8 +336,9 @@ public class CtExecutionEngine {
             CtTemplate template = (CtTemplate)declaration.getAssignment();
             template.setIdentifier(identifier);
             template.setUri(uri);
+            // TODO: Remove this
             if (template.getIdentifier() == null) {
-                error(declaration, CtDiagnosticMessage.ERROR, "Template has no identifier");
+                error(declaration, CtDiagnosticMessage.MISSING_TEMPLATE_ID, template);
                 return false;
             }
             context.templates.put(name, template);
@@ -360,7 +362,7 @@ public class CtExecutionEngine {
             variable.setType(CtType.PROPERTIES);
         }
         else {
-            error(declaration, CtDiagnosticMessage.ERROR, "Failed to create variable: " + name);
+            error(declaration, CtDiagnosticMessage.VARIABLE_CREATE_FAILED, name);
         }
 
         if (variable != null) {
@@ -423,19 +425,24 @@ public class CtExecutionEngine {
             assignee.setStringValue(valueSource.getString());
         }
         else {
-            error(name, CtDiagnosticMessage.ERROR, "Unable to process assignment value");
+            error(name, CtDiagnosticMessage.ASSIGNMENT_FAILED);
         }
     }
 
     private void processColorAssignmentFromHex(CtMap parentCollection, CtName toName, String hex) {
         RgbaColor to = getColor(toName, parentCollection, toName.asString(), true);
-        to.setHexColor(hex);
+        // to.setHexColor(hex);
+        if (to != null) {
+            ColorUtils.copy(ColorUtils.toColor(hex), to);
+        }
     }
 
     private void processColorAssignmentFromColor(CtMap parentCollection, CtName toName, CtName fromName) {
         RgbaColor from = getColor(toName, null, fromName.asString(), false);
         RgbaColor to = getColor(toName, parentCollection, toName.asString(), true);
-        copyRgbaColor(from, to);
+        if (from != null && to != null) {
+            copyRgbaColor(from, to);
+        }
     }
 
     private void processColorAssignmentFromMethodCall(CtMap parentCollection, CtName toName, CtMethodCall methodCall) {
@@ -443,13 +450,15 @@ public class CtExecutionEngine {
         if (from == null) return;
         RgbaColor to = getColor(toName, parentCollection, toName.asString(),  true);
         if (!(to instanceof RgbaColor)) {
-            error(methodCall, CtDiagnosticMessage.ERROR, "Wrong return type: " +
+            error(methodCall, CtDiagnosticMessage.WRONG_RETURN_TYPE,
                 (to == null
                     ? "null"
                     : to.getClass().getSimpleName())
             );
         }
-        copyRgbaColor(from, to);
+        if (from != null && to != null) {
+            copyRgbaColor(from, to);
+        }
     }
 
     private void processPaletteAssignmentFromValue(CtMap parentCollection, CtPaletteAssignmentValue paletteAssignment) {
@@ -481,8 +490,10 @@ public class CtExecutionEngine {
 
         Object result = executeJvmMethod(methodCall, paramArray);
         if (result instanceof RgbaColor definition) {
-            if (definition.green > 1 || definition.red > 1 || definition.blue > 1) {
-                error(methodCall, GenericMessage.ERROR, "Invalid color");
+            if (definition.getGreen() > 255 || definition.getRed() > 255 || definition.getBlue() > 255 ||
+                definition.getGreen() < 0 || definition.getRed() < 0 || definition.getBlue() < 0
+            ) {
+                error(methodCall, CtDiagnosticMessage.INVALID_COLOR, result);
             }
             return definition;
         }
@@ -493,7 +504,7 @@ public class CtExecutionEngine {
         CtName methodName = methodCall.getName();
         Method jvmMethod = jvmMethods.get(methodName.asString());
         if (jvmMethod == null) {
-            error(methodCall, CtDiagnosticMessage.ERROR, "Unknown method: " + methodName);
+            error(methodCall, CtDiagnosticMessage.UNDEFINED_METHOD, methodName);
             return null;
         }
         return executeJvmMethod(null, jvmMethod, paramArray, methodCall);
@@ -507,10 +518,14 @@ public class CtExecutionEngine {
             error(callSite, e, GenericMessage.ILLEGAL_ACCESS_EXCEPTION, jvmMethod.getName());
             return null;
         } catch (InvocationTargetException e) {
-            error(callSite, e, GenericMessage.INVOCATION_TARGET_EXCEPTION, jvmMethod.getName());
+            // error(callSite, e, GenericMessage.INVOCATION_TARGET_EXCEPTION, jvmMethod.getName());
+            error(callSite, e.getCause(), GenericMessage.INVOCATION_TARGET_EXCEPTION, jvmMethod.getName());
             return null;
         } catch (IllegalArgumentException e) {
             error(callSite, e, GenericMessage.ILLEGAL_ARGUMENT_EXCEPTION, jvmMethod.getName());
+            return null;
+        } catch (Throwable t) {
+            error(callSite, t, CtDiagnosticMessage.UNEXPECTED, jvmMethod.getName());
             return null;
         }
         return result;
@@ -543,7 +558,7 @@ public class CtExecutionEngine {
                     colorParameters.add(methodCall.getParameters().get(i));
                 }
             }
-            CtMethodCall colorMethodCall = new CtMethodCall(null);
+            CtMethodCall colorMethodCall = new CtMethodCall(methodCall.getToken());
             colorMethodCall.setName(methodCall.getName());
             colorMethodCall.setParameters(colorParameters);
             RgbaColor outputColor = processColorMethodCall(colorMethodCall);
@@ -731,7 +746,7 @@ public class CtExecutionEngine {
                 null
             );
 		} catch (IOException e) {
-            error(inc, CtDiagnosticMessage.ERROR, "Unable to include file: " + e.getMessage());
+            error(inc, CtDiagnosticMessage.INCLUDE_FAILED, e.getMessage());
 		}
     }
 
@@ -803,27 +818,27 @@ public class CtExecutionEngine {
         if (variable.getType() == CtType.COLOR) {
             RgbaColor color = variable.getColorValue();
             if (propertyName.equals("red")) {
-                property.setNumberValue(color.red);
+                property.setNumberValue(color.getRed());
                 return property;
             }
             else if (propertyName.equals("green")) {
-                property.setNumberValue(color.green);
+                property.setNumberValue(color.getGreen());
                 return property;
             }
             else if (propertyName.equals("blue")) {
-                property.setNumberValue(color.blue);
+                property.setNumberValue(color.getBlue());
                 return property;
             }
             else if (propertyName.equals("alpha")) {
-                property.setNumberValue(color.alpha);
+                property.setNumberValue(color.getAlpha());
                 return property;
             }
             else {
-                error(variable, CtDiagnosticMessage.ERROR, "Property " + propertyName + " does not exist for type Color");
+                error(variable, CtDiagnosticMessage.NO_PROPERTY_TYPE, propertyName, "Color");
                 return null;
             }
         }
-        error(variable, CtDiagnosticMessage.ERROR, "Property " + propertyName + " does not exist for variable " + variable.getName());
+        error(variable, CtDiagnosticMessage.NO_PROPERTY_VAR, propertyName, variable.getName());
         return null;
     }
 
@@ -842,7 +857,7 @@ public class CtExecutionEngine {
                 return null;
             }
         } else if (variable.getType() != null && variable.getType() != CtType.COLOR) {
-            error(locationMarker, CtDiagnosticMessage.ERROR, "Variable " + name + " is not a color");
+            error(locationMarker, CtDiagnosticMessage.VAR_NOT_COLOR, name);
             return null;
         }
 
@@ -867,7 +882,7 @@ public class CtExecutionEngine {
         if (variable instanceof CtMap palette) {
             return palette;
         }
-        error(locationMarker, CtDiagnosticMessage.ERROR, "Variable " + name + " is not a palette");
+        error(locationMarker, CtDiagnosticMessage.VAR_NOT_PALETTE, name);
         return null;
     }
 
@@ -890,21 +905,21 @@ public class CtExecutionEngine {
             int lastDot = importName.lastIndexOf(".");
             String typeName = importName.substring(0, lastDot);
             try {
-            Class<?> jvmType = loadClass(typeName);
-            if (jvmType == null) {
-                error(i, CtDiagnosticMessage.ERROR, "Unknown class " + typeName + " in import");
-                continue;
-            }
-            String methodName = importName.substring(lastDot + 1);
-            List<Method> methods = getMethodsByName(jvmType, methodName);
-            if (methods.isEmpty()) {
-                error(i, CtDiagnosticMessage.ERROR, "Unknown method " + methodName + "in import");
-                continue;
-            }
-            Method method = methods.getFirst();
-            jvmMethods.put(methodName, method);
+                Class<?> jvmType = loadClass(typeName);
+                if (jvmType == null) {
+                    error(i, CtDiagnosticMessage.UNDEFINED_CLASS, typeName);
+                    continue;
+                }
+                String methodName = importName.substring(lastDot + 1);
+                List<Method> methods = getMethodsByName(jvmType, methodName);
+                if (methods.isEmpty()) {
+                    error(i, CtDiagnosticMessage.UNDEFINED_METHOD, methodName);
+                    continue;
+                }
+                Method method = methods.getFirst();
+                jvmMethods.put(methodName, method);
             } catch (Exception e) {
-                error(i, CtDiagnosticMessage.ERROR, "Unexpected error:" + e.getMessage());
+                error(i, CtDiagnosticMessage.UNEXPECTED, e.getMessage());
             }
         }
     }

@@ -61,7 +61,7 @@ public class ColorTransform {
     public static RgbaColor adjustBlue (RgbaColor color, NumericParameter n) {
         RgbaColor result = color.duplicate();
         if (n.isPercentage()) {
-            double blue = color.getBlue() + color.getBlue() * (n.asDouble() / 100);
+            int blue = (int)(color.getBlue() + color.getBlue() * (n.asDouble() / 100));
             result.setBlue(blue);
         } else {
             result.setBlue(n.asInteger());
@@ -71,14 +71,27 @@ public class ColorTransform {
 
     public static RgbaColor brightness(RgbaColor color, NumericParameter n) {
         HsbaColor hsbaColor = ColorUtils.toHsbaColor(color);
+
+
+        // TODO: Remove this
+        // System.out.println("  Before  : " + ColorUtils.toAnsiString(hsbaColor));
+        // System.out.println("  Again   : " + ColorUtils.toAnsiString(hsbaColor));
+
+
         if (n.isRelative()) {
             double v;
             if (n.isPercentage()) {
-                v = hsbaColor.brightness * (n.asDouble() / 100);
+                v = hsbaColor.getBrightness() * (n.asDouble() / 100);
             } else {
                 v = n.asDouble();
             }
-            hsbaColor.setBrightness(hsbaColor.brightness + v);
+
+
+            // TODO: Remove this
+            // System.out.println("  Relative: " + v);
+
+
+            hsbaColor.setBrightness(hsbaColor.getBrightness() + v);
         } else {
             double v;
             if (n.isPercentage()) {
@@ -86,8 +99,20 @@ public class ColorTransform {
             } else {
                 v = n.asDouble();
             }
+
+
+            // TODO: Remove this
+            // System.out.println("  Absolute: " + v);
+
+
             hsbaColor.setBrightness(v);
         }
+
+
+        // TODO: Remove this
+        // System.out.println("  After   : " + ColorUtils.toAnsiString(hsbaColor));
+
+
         return ColorUtils.toRgbaColor(hsbaColor);
     }
 
@@ -96,11 +121,11 @@ public class ColorTransform {
         if (n.isRelative()) {
             double v;
             if (n.isPercentage()) {
-                v = hsbaColor.saturation * (n.asDouble() / 100);
+                v = hsbaColor.getSaturation() * (n.asDouble() / 100);
             } else {
                 v = n.asDouble();
             }
-            hsbaColor.setSaturation(hsbaColor.saturation + v);
+            hsbaColor.setSaturation(hsbaColor.getSaturation() + v);
         } else {
             double v;
             if (n.isPercentage()) {
@@ -118,7 +143,7 @@ public class ColorTransform {
         HsbaColor hsbaResult;
 
         if (n.isRelative()) {
-            hsbaResult = hsbaColor.deriveColor(n.asInteger(), 0, 0, 0);
+            hsbaResult = ColorUtils.deriveColor(hsbaColor, n.asInteger(), 0, 0, 0);
         } else {
             hsbaResult = hsbaColor.setHue(n.asInteger());
         }

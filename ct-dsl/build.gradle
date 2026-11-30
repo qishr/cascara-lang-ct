@@ -4,10 +4,6 @@ plugins {
     id "io.github.qishr.cascara.publish" version "0.1.1"
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.release = 21
-}
-
 repositories {
     mavenLocal()
     mavenCentral()
@@ -28,15 +24,16 @@ dependencies {
     // Cascara
     implementation "io.github.qishr:cascara-common"
     implementation "io.github.qishr:cascara-common-io"
-    // implementation "io.github.qishr:cascara-lang-json"
-}
-
-tasks.named('test') {
-    // Use JUnit Platform for unit tests.
-    useJUnitPlatform()
 }
 
 tasks.withType(Javadoc).configureEach {
     options.addStringOption('Xdoclint:-missing', '-quiet')
 }
 
+test {
+    useJUnitPlatform()
+    testLogging {
+        events = ['failed']
+        showStandardStreams = true
+    }
+}
