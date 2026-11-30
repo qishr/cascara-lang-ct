@@ -1,0 +1,15 @@
+plugins {
+    id "java"
+}
+
+tasks.register('buildModule') {
+    group = 'build'
+    description = 'Builds only cascara-common-lib and cascara-test-common-junit'
+
+    dependsOn(
+        project(':ct-command').tasks.named('build'),
+        project(':ct-dsl').tasks.named('build'),
+        project(':ct-gradle-plugin').tasks.named('build'),
+        project(':ct-vscode-extension').tasks.named('build')
+    )
+}
