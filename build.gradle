@@ -13,3 +13,7 @@ tasks.register('buildModule') {
         project(':ct-vscode-extension').tasks.named('build')
     )
 }
+
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:-missing', '-quiet')
+}
